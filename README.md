@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # URL Shortener
 
 A URL shortener with click analytics, built with Node.js, Express and MongoDB.
@@ -33,3 +34,7 @@ curl -X POST http://localhost:3000/shorten -H "Content-Type: application/json" -
 - [ ] Rate limiting
 - [ ] Link expiry
 - [ ] Unit tests
+=======
+# url-shortner
+A URL Shortener is a web-based application that converts long URLs into short, easy-to-share links. It simplifies link sharing, saves space, and provides quick redirection to the original website through a simple and user-friendly interface.
+>>>>>>> cddf787c2d65736f55bac0917f17b55b344b1992
