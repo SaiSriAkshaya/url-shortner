@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>URL Shortener</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+           font-family: system-ui, Arial, sans-serif; background: #0f172a; color: #e2e8f0; }
+    .card { width: 100%; max-width: 520px; margin: 16px; padding: 28px; background: #1e293b; border-radius: 14px; }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    p.sub { margin: 0 0 20px; color: #94a3b8; font-size: 14px; }
+    input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-size: 15px; }
+    button { margin-top: 12px; padding: 11px 18px; border: 0; border-radius: 8px; background: #38bdf8; color: #0f172a; font-weight: 600; font-size: 15px; cursor: pointer; }
+    button:hover { background: #7dd3fc; }
+    .result { margin-top: 20px; padding: 14px; background: #0f172a; border-radius: 8px; display: none; }
+    .result a { color: #38bdf8; word-break: break-all; }
+    .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .small { font-size: 13px; color: #94a3b8; margin-top: 8px; }
+    .error { color: #f87171; margin-top: 12px; font-size: 14px; }
+    button.secondary { background: #334155; color: #e2e8f0; margin-top: 0; padding: 8px 12px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>URL Shortener</h1>
+    <p class="sub">Paste a long link and get a short one.</p>
+    <input id="url" type="text" placeholder="https://example.com/very/long/link" />
+    <button id="go">Shorten</button>
+    <div id="error" class="error"></div>
+ 
+    <div id="result" class="result">
+      <div class="row">
+        <a id="short" href="#" target="_blank"></a>
+        <button id="copy" class="secondary">Copy</button>
+      </div>
+      <div class="small" id="stats">Clicks: 0</div>
+      <button id="refresh" class="secondary" style="margin-top:8px">Refresh clicks</button>
+    </div>
+  </div>
+ 
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let currentCode = null;
+ 
+    async function shorten() {
+      $("error").textContent = "";
+      const url = $("url").value.trim();
+      try {
+        const res = await fetch("/shorten", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Something went wrong");
+        currentCode = data.code;
+        $("short").textContent = data.shortUrl;
+        $("short").href = data.shortUrl;
+        $("stats").textContent = "Clicks: 0";
+        $("result").style.display = "block";
+      } catch (e) {
+        $("result").style.display = "none";
+        $("error").textContent = e.message;
+      }
+    }
+ 
+    async function refreshStats() {
+      if (!currentCode) return;
+      const res = await fetch("/stats/" + currentCode);
+      const data = await res.json();
+      $("stats").textContent = "Clicks: " + data.clicks;
+    }
+ 
+    $("go").addEventListener("click", shorten);
+    $("url").addEventListener("keydown", (e) => { if (e.key === "Enter") shorten(); });
+    $("refresh").addEventListener("click", refreshStats);
+    $("copy").addEventListener("click", async () => {
+      await navigator.clipboard.writeText($("short").textContent);
+      $("copy").textContent = "Copied!";
+      setTimeout(() => ($("copy").textContent = "Copy"), 1500);
+    });
+  </script>
+</body>
+</html>
+ 
